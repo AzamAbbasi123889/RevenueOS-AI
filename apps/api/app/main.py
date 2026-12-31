@@ -251,7 +251,7 @@ def list_workspaces(ctx: dict = Depends(current_context), db: Session = Depends(
 @app.get("/api/v1/dashboard", tags=["dashboard"])
 def dashboard(period: str = Query("30d", pattern="^(today|7d|30d|90d|all)$"), ctx: dict = Depends(current_context), db: Session = Depends(get_db)):
     wid = ctx["workspace"].id
-    since = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days={"today": 1, "7d": 7, "30d": 30, "90d": 90, "all": 36500}[period])
+    since = datetime.now(timezone.utc) - timedelta(days={"today": 1, "7d": 7, "30d": 30, "90d": 90, "all": 36500}[period])
     leads = db.query(Lead).filter(Lead.workspace_id == wid).all()
     companies = db.query(Company).filter(Company.workspace_id == wid).count()
     deals = db.query(Deal).filter(Deal.workspace_id == wid).all()
@@ -265,7 +265,7 @@ def dashboard(period: str = Query("30d", pattern="^(today|7d|30d|90d|all)$"), ct
     return {
         "period": period,
         "metrics": {
-            "total_leads": len(leads), "new_leads": sum(1 for l in leads if l.created_at >= since),
+            "total_leads": len(leads), "new_leads": db.query(Lead).filter(Lead.workspace_id == wid, Lead.created_at >= since).count(),
             "qualified_leads": sum(1 for l in leads if l.status in {"Qualified", "Contacted", "Replied", "Interested", "Meeting Scheduled", "Proposal Sent", "Negotiation"}),
             "companies_researched": companies,
             "emails_drafted": sum(1 for e in emails if e.status == "Draft"),
