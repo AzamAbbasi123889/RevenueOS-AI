@@ -1,0 +1,86 @@
+{
+  "name": "WF-22 \u00b7 Centralized Error Handling",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "dc3563b2-0a3c-4c3d-90b6-79ae3452dbe7",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REVENUEOS_API_URL}}/api/v1/automation-events/centralized-error-handling",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{$env.REVENUEOS_AUTOMATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { workspace_id: $json.body?.workspace_id || $json.workspace_id || '', execution_id: $execution.id, event: $json.body || $json, source: 'n8n', workflow: 'centralized-error-handling' } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "caf2cf9d-4264-4ba1-9492-cfcb1012565b",
+      "name": "RevenueOS API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "RevenueOS API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "RevenueOS AI"
+    },
+    {
+      "name": "WF-22"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "revenueos": {
+      "code": "WF-22",
+      "workflowKey": "centralized-error-handling",
+      "description": "Capture and sanitize n8n workflow errors.",
+      "trigger": "error"
+    }
+  }
+}

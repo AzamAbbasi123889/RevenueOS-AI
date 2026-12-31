@@ -1,0 +1,95 @@
+{
+  "name": "WF-17 \u00b7 Daily Sales Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "5a0cb40c-13fa-43e7-bc9b-d150573c008e",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REVENUEOS_API_URL}}/api/v1/automation-events/daily-sales-report",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{$env.REVENUEOS_AUTOMATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { workspace_id: $json.body?.workspace_id || $json.workspace_id || '', execution_id: $execution.id, event: $json.body || $json, source: 'n8n', workflow: 'daily-sales-report' } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "414bf24f-d771-4405-a52d-2cd1943a72ea",
+      "name": "RevenueOS API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RevenueOS API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "RevenueOS AI"
+    },
+    {
+      "name": "WF-17"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "revenueos": {
+      "code": "WF-17",
+      "workflowKey": "daily-sales-report",
+      "description": "Create a daily sales-report job from current workspace metrics.",
+      "trigger": "schedule"
+    }
+  }
+}

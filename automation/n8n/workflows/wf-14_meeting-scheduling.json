@@ -1,0 +1,94 @@
+{
+  "name": "WF-14 \u00b7 Meeting Scheduling",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revenueos/meeting-scheduling",
+        "responseMode": "lastNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "id": "e8e4c8e6-aa65-4044-8165-bf6e7b4a2572",
+      "name": "RevenueOS Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "a2838fd2-05c4-442c-bf00-d74963bd155f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REVENUEOS_API_URL}}/api/v1/automation-events/meeting-scheduling",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{$env.REVENUEOS_AUTOMATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { workspace_id: $json.body?.workspace_id || $json.workspace_id || '', execution_id: $execution.id, event: $json.body || $json, source: 'n8n', workflow: 'meeting-scheduling' } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "fc5fd3a7-7fbd-4d96-bafa-309bc97c92cf",
+      "name": "RevenueOS API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    }
+  ],
+  "connections": {
+    "RevenueOS Webhook": {
+      "main": [
+        [
+          {
+            "node": "RevenueOS API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "RevenueOS AI"
+    },
+    {
+      "name": "WF-14"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "revenueos": {
+      "code": "WF-14",
+      "workflowKey": "meeting-scheduling",
+      "description": "Forward sandbox or calendar meeting creation events.",
+      "trigger": "webhook"
+    }
+  }
+}

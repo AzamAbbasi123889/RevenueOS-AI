@@ -1,0 +1,95 @@
+{
+  "name": "WF-21 \u00b7 API Cost Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 */6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "ee2fd7d6-1505-42ad-a1a0-6201c292e230",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REVENUEOS_API_URL}}/api/v1/automation-events/api-cost-monitoring",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{$env.REVENUEOS_AUTOMATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { workspace_id: $json.body?.workspace_id || $json.workspace_id || '', execution_id: $execution.id, event: $json.body || $json, source: 'n8n', workflow: 'api-cost-monitoring' } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "dfb7ec70-3ba0-4bf0-8cb1-fdc86366bc59",
+      "name": "RevenueOS API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RevenueOS API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "RevenueOS AI"
+    },
+    {
+      "name": "WF-21"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "revenueos": {
+      "code": "WF-21",
+      "workflowKey": "api-cost-monitoring",
+      "description": "Aggregate provider usage and notify on workspace budget thresholds.",
+      "trigger": "schedule"
+    }
+  }
+}

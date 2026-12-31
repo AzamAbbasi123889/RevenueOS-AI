@@ -1,0 +1,95 @@
+{
+  "name": "WF-16 \u00b7 Duplicate Detection",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "3945afa5-d061-4e0c-9c49-6454a43dcf28",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.REVENUEOS_API_URL}}/api/v1/automation-events/duplicate-detection",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Automation-Key",
+              "value": "={{$env.REVENUEOS_AUTOMATION_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { workspace_id: $json.body?.workspace_id || $json.workspace_id || '', execution_id: $execution.id, event: $json.body || $json, source: 'n8n', workflow: 'duplicate-detection' } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "6d4cb3b8-f303-42c6-be35-19c3a44261ca",
+      "name": "RevenueOS API Callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RevenueOS API Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "RevenueOS AI"
+    },
+    {
+      "name": "WF-16"
+    }
+  ],
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "revenueos": {
+      "code": "WF-16",
+      "workflowKey": "duplicate-detection",
+      "description": "Daily scan request for duplicate candidates; merges require approval.",
+      "trigger": "schedule"
+    }
+  }
+}

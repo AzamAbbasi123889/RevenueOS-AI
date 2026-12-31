@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+*.egg-info/
+
+# Databases and runtime state
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.log
+
+# Node / Next
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Local credentials
+.env*
+!.env.example
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local exports and generated files
+*.tsbuildinfo
+supabase-data.sql
+automation/n8n/CLOUD_WORKFLOWS.md

@@ -1,0 +1,4 @@
+CREATE DATABASE revenueos_n8n;
+\connect revenueos
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
