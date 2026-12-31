@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: revenueos-web
+    runtime: docker
+    rootDir: apps/web
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: /backend
+      - key: REVENUEOS_API_URL
+        value: https://revenueos-ai-1wu4.onrender.com
