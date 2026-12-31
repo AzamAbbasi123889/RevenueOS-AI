@@ -1,41 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
+import demo from "./sample.json";
 
-const cookieName = "revenueos_session";
-
-async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
-  const origin = process.env.REVENUEOS_API_URL;
-  if (!origin) return new Response("API unavailable", { status: 503 });
-  const { path } = await context.params;
-  const route = path.map(encodeURIComponent).join("/");
-  if (request.method !== "GET" && request.headers.get("sec-fetch-site") === "cross-site") {
-    return new Response(null, { status: 403 });
+export async function GET(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const key = (await context.params).path.join("/");
+  if (!Object.hasOwn(demo, key)) return NextResponse.json({ detail: "Unavailable in the public demo" }, { status: 404 });
+  const data = demo[key as keyof typeof demo];
+  const query = request.nextUrl.searchParams;
+  if (key === "leads") {
+    const search = (query.get("q") || "").toLowerCase();
+    const minimum = Number(query.get("min_score") || 0);
+    const items = demo.leads.items.filter(lead => lead.score >= minimum &&
+      [lead.company, lead.email, lead.contact_name].some(value => value?.toLowerCase().includes(search)));
+    return NextResponse.json({ ...demo.leads, items, total: items.length });
   }
-  const exchange = route === "session" && request.method === "POST";
-  const token = exchange ? (await request.json()).token : request.cookies.get(cookieName)?.value;
-  if (!token || typeof token !== "string") return new Response(null, { status: 401 });
-  const headers = new Headers();
-  for (const key of ["content-type", "x-workspace-id"]) {
-    const value = request.headers.get(key);
-    if (value) headers.set(key, value);
+  if (key === "approvals" && query.get("status_filter")) {
+    const items = demo.approvals.items.filter(item => item.status === query.get("status_filter"));
+    return NextResponse.json({ ...demo.approvals, items, total: items.length });
   }
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (exchange) {
-    const profile = await fetch(`${origin}/api/v1/workspace/profile`, { headers, cache: "no-store" });
-    if (!profile.ok) return new Response(null, { status: profile.status });
-    const response = NextResponse.json({ ok: true });
-    response.cookies.set(cookieName, token, {
-      httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 3600,
-    });
-    return response;
-  }
-  const upstream = await fetch(`${origin}/api/v1/${route}${request.nextUrl.search}`, {
-    method: request.method, headers, cache: "no-store", redirect: "manual",
-    body: request.method === "GET" ? undefined : await request.arrayBuffer(),
-  });
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: { "content-type": upstream.headers.get("content-type") || "application/json", "cache-control": "no-store" },
-  });
+  return NextResponse.json(data);
 }
 
-export { forward as GET, forward as POST, forward as PATCH, forward as DELETE, forward as PUT };
+export function POST() {
+  return NextResponse.json({ detail: "The public demo is read-only." }, { status: 403 });
+}
+
+export { POST as PUT, POST as PATCH, POST as DELETE };
