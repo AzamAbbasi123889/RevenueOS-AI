@@ -6,7 +6,18 @@ export function requestHeaders(): HeadersInit {
   return { ...(workspaceId ? { "X-Workspace-ID": workspaceId } : {}), "Content-Type": "application/json" };
 }
 
+let sessionReady: Promise<void> | undefined;
+
+export async function ensureWorkspace() {
+  if (API_BASE !== "/backend") return;
+  sessionReady ??= fetch("/backend/api/v1/session", { method: "POST" }).then(response => {
+    if (!response.ok) throw new Error("Could not open the workspace. Please retry.");
+  }).finally(() => { sessionReady = undefined; });
+  await sessionReady;
+}
+
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  await ensureWorkspace();
   const headers = { ...requestHeaders(), ...(init.headers ?? {}) } as Record<string, string>;
   if (typeof FormData !== "undefined" && init.body instanceof FormData) delete headers["Content-Type"];
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
