@@ -22,10 +22,11 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState("30d");
   const { data, isLoading, error, refetch } = useQuery({ queryKey: ["dashboard", period], queryFn: () => api<DashboardData>(`/api/v1/dashboard?period=${period}`) });
   const metrics = data?.metrics;
+  const preview = error instanceof Error && error.message.startsWith("Open your private");
 
   return <div className="space-y-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div><div className="flex items-center gap-2 text-xs font-semibold text-[#635BFF]"><span className="h-1.5 w-1.5 rounded-full bg-[#635BFF]"/> REVENUE INTELLIGENCE</div><h1 className="mt-2 text-[26px] font-semibold tracking-tight sm:text-[30px]">Good evening, Demo Owner</h1><p className="mt-1 text-sm muted">Here’s what’s happening across your revenue workspace.</p></div>
+      <div><div className="flex items-center gap-2 text-xs font-semibold text-[#635BFF]"><span className="h-1.5 w-1.5 rounded-full bg-[#635BFF]"/> REVENUE INTELLIGENCE</div><h1 className="mt-2 text-[26px] font-semibold tracking-tight sm:text-[30px]">Revenue dashboard</h1><p className="mt-1 text-sm muted">Here’s what’s happening across your revenue workspace.</p></div>
       <div className="flex flex-wrap items-center gap-2"><select className="input w-auto text-xs" value={period} onChange={(e) => setPeriod(e.target.value)}><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="all">All time</option></select><button className="btn-secondary flex items-center gap-2 text-xs" onClick={() => void refetch()}><Activity size={14}/> Refresh</button><Link href="/app/command" className="btn-primary flex items-center gap-2 text-xs"><Plus size={14}/> New command</Link></div>
     </div>
 
@@ -33,7 +34,16 @@ export default function DashboardPage() {
       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold">DEMO DATA</span> All figures below are live queries against this workspace’s clearly labeled synthetic dataset. No customer records or real outreach are included.
     </div>
 
-    {error && <div className="panel flex items-center justify-between p-4 text-sm"><span className="text-[#F04438]">{(error as Error).message}</span><button className="btn-secondary" onClick={() => void refetch()}>Retry</button></div>}
+    {preview && <div className="panel p-6">
+      <h2 className="text-lg font-semibold">Dashboard preview</h2>
+      <p className="mt-2 text-sm muted">Open your private RevenueOS shortcut to view live records.</p>
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {["Total leads", "Companies researched", "Qualified leads", "Pending approvals"].map(label =>
+          <div key={label} className="rounded-xl border p-4"><div>{label}</div><div className="mt-2 text-2xl">?</div></div>
+        )}
+      </div>
+    </div>}
+    {error && !preview && <div className="panel flex items-center justify-between p-4 text-sm"><span className="text-[#F04438]">{(error as Error).message}</span><button className="btn-secondary" onClick={() => void refetch()}>Retry</button></div>}
     {isLoading ? <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="panel h-[132px] animate-pulse p-5"><div className="h-3 w-24 rounded bg-[var(--surface-2)]"/><div className="mt-6 h-7 w-20 rounded bg-[var(--surface-2)]"/></div>)}</div> : metrics && <>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi title="Total leads" value={number(metrics.total_leads)} hint={`${number(metrics.new_leads)} added in period`} icon={Target} href="/app/leads"/>

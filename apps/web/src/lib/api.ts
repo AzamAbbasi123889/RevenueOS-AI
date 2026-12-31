@@ -10,8 +10,8 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = { ...requestHeaders(), ...(init.headers ?? {}) } as Record<string, string>;
   if (typeof FormData !== "undefined" && init.body instanceof FormData) delete headers["Content-Type"];
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
-  if (response.status === 401 && API_BASE === "/backend" && window.location.pathname !== "/login") {
-    window.location.replace("/login");
+  if (response.status === 401 && API_BASE === "/backend") {
+    throw new Error("Open your private RevenueOS shortcut to access this workspace.");
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
